@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Variaveis de ambiente e credenciais
+.env
+.env.*
+!.env.example
+Dados/Chave de API.txt
+
+# Editor / sistema operacional
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,71 @@
+-- Criação do Banco de Dados
+CREATE DATABASE IF NOT EXISTS ecommerce_db;
+USE ecommerce_db;
+
+-- 1. Tabela Clientes
+CREATE TABLE clientes (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    data_cadastro DATE DEFAULT (CURRENT_DATE)
+);
+
+-- 2. Tabela Produtos
+CREATE TABLE produtos (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL,
+    preco DECIMAL(10, 2) NOT NULL CHECK (preco >= 0),
+    estoque INT NOT NULL CHECK (estoque >= 0),
+    categoria VARCHAR(50) NOT NULL
+);
+
+-- 3. Tabela Pedidos
+CREATE TABLE pedidos (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    cliente_id INT NOT NULL,
+    data_pedido TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    status VARCHAR(20) CHECK (status IN ('Pendente', 'Pago', 'Enviado', 'Cancelado')),
+    CONSTRAINT fk_cliente FOREIGN KEY (cliente_id) REFERENCES clientes(id)
+);
+
+-- 4. Tabela ItensPedido
+CREATE TABLE itens_pedido (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    pedido_id INT NOT NULL,
+    produto_id INT NOT NULL,
+    quantidade INT NOT NULL CHECK (quantidade > 0),
+    preco_unitario DECIMAL(10, 2) NOT NULL,
+    CONSTRAINT fk_pedido FOREIGN KEY (pedido_id) REFERENCES pedidos(id) ON DELETE CASCADE,
+    CONSTRAINT fk_produto FOREIGN KEY (produto_id) REFERENCES produtos(id)
+);
+
+-- ==========================================
+-- DADOS DE EXEMPLO (Populating the DB)
+-- ==========================================
+
+-- Inserindo Clientes
+INSERT INTO clientes (nome, email, data_cadastro) VALUES
+('Ana Silva', 'ana.silva@email.com', '2026-01-15'),
+('Carlos Souza', 'carlos.souza@email.com', '2026-02-10'),
+('Mariana Lima', 'mariana.lima@email.com', '2026-03-01');
+
+-- Inserindo Produtos
+INSERT INTO produtos (nome, preco, estoque, categoria) VALUES
+('Smartphone XYZ', 1500.00, 8, 'Eletrônicos'),
+('Fone Bluetooth', 250.00, 25, 'Eletrônicos'),
+('Livro de SQL Avançado', 90.00, 5, 'Livros'),
+('Clean Code', 85.00, 12, 'Livros'),
+('Mouse Gamer', 120.00, 4, 'Eletrônicos');
+
+-- Inserindo Pedidos
+INSERT INTO pedidos (cliente_id, status) VALUES
+(1, 'Pago'),
+(2, 'Pendente'),
+(1, 'Enviado');
+
+-- Inserindo Itens dos Pedidos
+INSERT INTO itens_pedido (pedido_id, produto_id, quantidade, preco_unitario) VALUES
+(1, 1, 1, 1500.00), -- Ana comprou 1 Smartphone
+(1, 2, 2, 250.00),  -- Ana comprou 2 Fones
+(2, 3, 1, 90.00),   -- Carlos comprou 1 Livro de SQL
+(3, 4, 1, 85.00);   -- Ana comprou 1 Clean Code
